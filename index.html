@@ -1,0 +1,3177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Ads Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-gradient: linear-gradient(175deg, #132229 0%, #15242b 52%, #13282a 100%);
+    --card-bg: #1e2c33;
+    --card-border: rgba(255, 255, 255, 0.1);
+    --text-primary: #f1f5f7;
+    --text-secondary: #98a8b1;
+    --accent-green: #2ecc71;
+    --accent-blue: #4ea1ff;
+    --toggle-blue: #2374e1;
+    --remaining-red: #ff5c6c;
+    --chip-bg: #273740;
+    --chip-border: rgba(255, 255, 255, 0.24);
+    --date-active-bg: #143f6b;
+    --date-active-border: #63abf0;
+    --nav-bg: #142026;
+    --sheet-bg: #1b2a32;
+    --modal-bg: #18262d;
+    --input-bg: #101a1f;
+  }
+
+  body.light-theme {
+    --bg-gradient: linear-gradient(180deg, #f3f5f8 0%, #eef2f6 100%);
+    --card-bg: #ffffff;
+    --card-border: rgba(15, 23, 42, 0.12);
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --accent-green: #16a34a;
+    --accent-blue: #1d6fd8;
+    --toggle-blue: #1877f2;
+    --remaining-red: #dc2626;
+    --chip-bg: #ffffff;
+    --chip-border: rgba(15, 23, 42, 0.22);
+    --date-active-bg: #dbeafe;
+    --date-active-border: #2563eb;
+    --nav-bg: #ffffff;
+    --sheet-bg: #ffffff;
+    --modal-bg: #ffffff;
+    --input-bg: #f3f4f6;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Roboto', sans-serif;
+  }
+
+  body {
+    background: #0b1215;
+    color: var(--text-primary);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    background: var(--bg-gradient);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    background: var(--bg-gradient);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    padding-bottom: 132px;
+  }
+
+  .screen.hidden-right {
+    transform: translateX(100%);
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .screen.hidden-left {
+    transform: translateX(-25%);
+    opacity: 0.7;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .screen.active {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  /* Home Fixed Top Block */
+  #screenHome {
+    overflow: hidden;
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home-fixed-top {
+    background: var(--bg-gradient);
+    z-index: 12;
+    border-bottom: 1px solid var(--card-border);
+    flex-shrink: 0;
+  }
+
+  .home-scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 132px;
+  }
+
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 12px;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .circle-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .account-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .account-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .green-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    display: inline-block;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bell-wrap {
+    position: relative;
+    padding: 6px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+  }
+
+  .badge-1 {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    background: #e74c3c;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .create-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #489c68;
+    color: #102418;
+    border: none;
+    font-size: 26px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    padding: 4px 16px 12px;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .chip {
+    background: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+    color: var(--text-primary);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .chip.date-selected {
+    background: var(--date-active-bg);
+    border: 1.5px solid var(--date-active-border);
+    color: #ffffff;
+  }
+
+  body.light-theme .chip.date-selected {
+    color: #1e3a8a;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    margin: 0 16px 12px;
+    padding: 16px;
+    position: relative;
+  }
+
+  .spent-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .label-sm {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .big-amount {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    display: flex;
+    align-items: center;
+  }
+
+  .limit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .remaining-text {
+    color: var(--remaining-red);
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+  }
+
+  .opp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+  }
+
+  .opp-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ring-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 4px solid #3c8ce7;
+    border-bottom-color: transparent;
+    transform: rotate(-20deg);
+  }
+
+  .opp-num {
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  .opp-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .section-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+  }
+
+  .section-bar h2 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .section-icons {
+    display: flex;
+    gap: 18px;
+    color: var(--text-primary);
+    align-items: center;
+  }
+
+  .campaign-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    margin: 0 16px 14px;
+    padding: 16px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .campaign-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(128, 128, 128, 0.2);
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    pointer-events: none;
+  }
+
+  .campaign-card.pressed::after,
+  .campaign-card:active::after {
+    opacity: 1;
+  }
+
+  .camp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .camp-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .thumb-wrap {
+    position: relative;
+    width: 44px;
+    height: 44px;
+  }
+
+  .thumb-img {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #2f4538;
+  }
+
+  .thumb-status {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    border: 2px solid var(--card-bg);
+  }
+
+  .camp-name {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .camp-status-line {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .camp-status-line span.active-label {
+    color: var(--accent-green);
+    font-weight: 500;
+  }
+
+  .metrics-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .metric-box {
+    border-right: 1px solid var(--card-border);
+    padding-right: 6px;
+  }
+
+  .metric-box:last-child {
+    border-right: none;
+  }
+
+  .metric-val {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+  }
+
+  .metric-lbl {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.3;
+  }
+
+  .inr-svg {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 1px;
+    flex-shrink: 0;
+  }
+
+  /* Fixed Meta AI Orb & Bottom Nav */
+  .meta-orb {
+    position: fixed;
+    bottom: 72px;
+    right: calc(50% - 197px);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    z-index: 35;
+    cursor: pointer;
+  }
+
+  .meta-orb.detail-orb-pos {
+    bottom: 18px;
+  }
+
+  @media (max-width: 430px) {
+    .meta-orb {
+      right: 16px;
+    }
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 430px;
+    height: 54px;
+    background: var(--nav-bg);
+    border-top: 1px solid var(--card-border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    z-index: 25;
+  }
+
+  .bottom-nav.hidden-nav {
+    display: none;
+  }
+
+  .nav-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    color: var(--text-secondary);
+    position: relative;
+  }
+
+  .nav-item.active {
+    color: var(--text-primary);
+  }
+
+  .nav-item.active::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 64%;
+    height: 3px;
+    background: var(--text-primary);
+    border-radius: 3px 3px 0 0;
+  }
+
+  /* Page 3: Fixed Top Block + Scrollable Body Below */
+  #screenDetail {
+    overflow: hidden;
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .detail-fixed-top {
+    background: var(--bg-gradient);
+    z-index: 12;
+    border-bottom: 1px solid var(--card-border);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    flex-shrink: 0;
+  }
+
+  .detail-header {
+    padding: 12px 14px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .detail-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+
+  .toggle-switch {
+    width: 42px;
+    height: 24px;
+    background: var(--toggle-blue);
+    border-radius: 99px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .toggle-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.2s;
+  }
+
+  .toggle-switch.off {
+    background: #6b7280;
+  }
+
+  .toggle-switch.off::after {
+    transform: translateX(-18px);
+  }
+
+  .action-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 6px 16px 12px;
+  }
+
+  .outline-btn {
+    background: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+    color: var(--text-primary);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .detail-scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 24px;
+  }
+
+  .sub-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px 10px;
+  }
+
+  .sub-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .link-blue {
+    color: var(--accent-blue);
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .date-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--card-border);
+    overflow-x: auto;
+  }
+
+  .date-tab {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .date-tab.active {
+    background: #234974;
+    color: #ffffff;
+    font-weight: 500;
+  }
+
+  .budget-inline {
+    text-align: right;
+    color: var(--accent-blue);
+    font-size: 13px;
+    padding: 10px 0 4px;
+    cursor: pointer;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .reach-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--card-border);
+    border-bottom: 1px solid var(--card-border);
+    padding: 14px 0;
+    margin-top: 10px;
+  }
+
+  .reach-box {
+    padding-left: 8px;
+  }
+
+  .reach-box:first-child {
+    border-right: 1px solid var(--card-border);
+    padding-left: 0;
+  }
+
+  .show-more-row {
+    text-align: center;
+    padding-top: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .setup-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--card-border);
+    cursor: pointer;
+  }
+
+  .setup-item:last-of-type {
+    border-bottom: none;
+  }
+
+  .setup-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .expanded-setup-list {
+    display: none;
+    border-top: 1px solid var(--card-border);
+    margin-top: 4px;
+    padding-top: 6px;
+  }
+
+  .expanded-setup-list.open {
+    display: block;
+  }
+
+  .audience-box {
+    background: var(--input-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 6px 0 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .saved-pill {
+    display: inline-block;
+    background: var(--chip-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-primary);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 5px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .preview-ad-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 11px;
+    border-radius: 8px;
+    background: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .preview-ad-btn.clicking,
+  .preview-ad-btn:active {
+    background: #364552;
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+
+  body.light-theme .preview-ad-btn.clicking,
+  body.light-theme .preview-ad-btn:active {
+    background: #dfe4ec;
+    border-color: rgba(15, 23, 42, 0.28);
+    color: #111827;
+  }
+
+  /* Page 4: Ad Preview Screen (All 6 Placements) */
+  .preview-header {
+    position: sticky;
+    top: 0;
+    background: var(--nav-bg);
+    z-index: 10;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .preview-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .placement-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 16px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--text-primary);
+  }
+
+  .feed-mock {
+    margin: 0 16px 16px;
+    background: #242526;
+    color: #e4e6eb;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .feed-top {
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .feed-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .feed-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #1877f2;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .ig-avatar {
+    background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+  }
+
+  .feed-caption {
+    padding: 0 12px 10px;
+    font-size: 13px;
+    color: #e4e6eb;
+    line-height: 1.4;
+  }
+
+  .video-box {
+    position: relative;
+    width: 100%;
+    background: #0d1114;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .video-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .sound-icon-btn {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(15, 22, 27, 0.72);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+  }
+
+  .no-video-placeholder {
+    color: #8a99a2;
+    font-size: 13px;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .feed-cta-bar {
+    background: #2f3031;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cta-sub-btn {
+    background: #3a3b3c;
+    color: #e4e6eb;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .feed-reactions {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #b0b3b8;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .feed-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    text-align: center;
+    padding: 10px 0;
+    font-size: 13px;
+    color: #b0b3b8;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .reel-story-mock {
+    margin: 0 36px 22px;
+    aspect-ratio: 9 / 16;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    background: #0d1114;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .reel-story-mock video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .overlay-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.68), transparent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+    color: #fff;
+  }
+
+  .overlay-bottom-reel {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.78), transparent);
+    z-index: 2;
+    color: #fff;
+  }
+
+  .reel-engagement-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #e4e6eb;
+    margin-bottom: 8px;
+  }
+
+  .reel-cta-bar {
+    background: rgba(36, 37, 38, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .story-cta-pill {
+    position: absolute;
+    bottom: 42px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ffffff;
+    color: #111;
+    padding: 10px 22px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+    z-index: 2;
+  }
+
+  .preview-footer-note {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 430px;
+    background: var(--nav-bg);
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 13px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--card-border);
+    z-index: 25;
+  }
+
+  /* Slide-Up Bottom Sheet Backdrop & Sheet */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.62);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+    z-index: 60;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  .sheet-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .bottom-sheet {
+    width: 100%;
+    max-width: 430px;
+    background: var(--sheet-bg);
+    color: var(--text-primary);
+    border-radius: 16px 16px 0 0;
+    border-top: 1px solid var(--card-border);
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    max-height: 88vh;
+    overflow-y: auto;
+    padding-bottom: 18px;
+  }
+
+  .sheet-backdrop.open .bottom-sheet {
+    transform: translateY(0);
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .sheet-header h3 {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .date-option-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .date-option-row.selected {
+    background: rgba(51, 119, 190, 0.28);
+  }
+
+  .date-opt-title {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .date-opt-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .radio-circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .date-option-row.selected .radio-circle {
+    border-color: var(--accent-blue);
+  }
+
+  .radio-circle::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    display: none;
+  }
+
+  .date-option-row.selected .radio-circle::after {
+    display: block;
+  }
+
+  .custom-range-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .cal-top-range {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .cal-month-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px 10px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .cal-nav-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+    color: var(--text-primary);
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .cal-weekdays,
+  .cal-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    padding: 0 12px;
+  }
+
+  .cal-weekdays div {
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 6px 0;
+  }
+
+  .cal-day {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin: 2px 0;
+  }
+
+  .cal-day.in-range {
+    background: rgba(51, 119, 190, 0.32);
+  }
+
+  .cal-day.range-start,
+  .cal-day.range-end {
+    background: #3377be;
+    color: #fff;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  .cal-quick-btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 14px 14px 10px;
+  }
+
+  .cal-quick-btn {
+    background: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+    color: var(--text-primary);
+    padding: 10px 6px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .cal-done-wrap {
+    padding: 6px 14px 4px;
+  }
+
+  .cal-done-btn {
+    width: 100%;
+    padding: 12px;
+    background: #3377be;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Customizer Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: none;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 99;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 430px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--modal-bg);
+    color: var(--text-primary);
+    border-radius: 18px 18px 0 0;
+    padding: 18px 16px 28px;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .theme-switch-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .theme-choice-btn {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--chip-border);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .theme-choice-btn.active-theme {
+    border-color: #3377be;
+    background: #3377be;
+    color: #fff;
+  }
+
+  .order-manager-box {
+    background: var(--input-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 14px;
+  }
+
+  .order-row-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 13px;
+  }
+
+  .order-row-item:last-child {
+    border-bottom: none;
+  }
+
+  .order-mini-btn {
+    background: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+    color: var(--text-primary);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 4px;
+  }
+
+  .form-group {
+    margin-bottom: 11px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-primary);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13.5px;
+  }
+
+  .video-btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    align-items: center;
+  }
+
+  .remove-vid-btn {
+    background: rgba(231, 76, 60, 0.16);
+    color: #ff7675;
+    border: 1px solid rgba(231, 76, 60, 0.4);
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .save-btn {
+    width: 100%;
+    padding: 12px;
+    background: #2ecc71;
+    color: #0b1c12;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .reset-btn {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    color: #ff7675;
+    border: 1px solid rgba(255, 118, 117, 0.4);
+    border-radius: 10px;
+    font-size: 13px;
+    margin-top: 8px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- PAGE 1 & 2: HOME / CAMPAIGNS LIST -->
+  <div id="screenHome" class="screen active">
+    <div class="home-fixed-top">
+      <div class="top-header">
+        <div class="header-left">
+          <button type="button" class="circle-btn" id="btnSettings" title="Settings & Theme">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <div>
+            <div class="account-title">
+              <span id="dispAccountName">Ads market</span>
+              <span style="font-size:11px;opacity:0.85;">▼</span>
+            </div>
+            <div class="account-sub">
+              <span class="green-dot"></span>
+              <span id="dispActiveText">1 active campaign</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="bell-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="badge-1">1</span>
+          </div>
+          <button type="button" class="create-btn" id="btnPlus" title="Add Campaign">+</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="chip" id="btnFilterIcon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+        </div>
+        <div class="chip" id="btnDateFilter">
+          <span id="dispDateChipText">Date</span> <span style="font-size:11px;">▾</span>
+        </div>
+        <div class="chip" id="btnStatusFilter">Status <span style="font-size:11px;">▾</span></div>
+      </div>
+    </div>
+
+    <div class="home-scroll-body">
+      <!-- Total Amount Spent & Spending Limit Card -->
+      <div class="card" style="margin-top:12px;">
+        <div class="spent-grid">
+          <div>
+            <div class="label-sm">Total amount spent</div>
+            <div class="big-amount" id="dispTotalSpent"></div>
+          </div>
+          <div>
+            <div class="limit-header">
+              <span>Spending limit</span>
+              <span>›</span>
+            </div>
+            <div class="remaining-text" id="dispRemainingAmount"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opportunity Score Card -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;color:var(--text-secondary);font-size:13px;">
+          <span>Opportunity score</span>
+          <span>›</span>
+        </div>
+        <div class="opp-row">
+          <div class="opp-left">
+            <div class="ring-icon"></div>
+            <div><span class="opp-num" id="dispOppScore">100</span> <span class="opp-sub">points</span></div>
+          </div>
+          <div><span class="opp-num" id="dispRecs">0</span> <span class="opp-sub">recommendations</span></div>
+        </div>
+      </div>
+
+      <!-- Campaigns Header -->
+      <div class="section-bar">
+        <h2>Campaigns</h2>
+        <div class="section-icons">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+        </div>
+      </div>
+
+      <!-- Dynamic Campaigns Container -->
+      <div id="campaignsListContainer"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: CAMPAIGN DETAILS (FIXED TOP + SCROLLABLE BODY) -->
+  <div id="screenDetail" class="screen hidden-right">
+    <div class="detail-fixed-top">
+      <div class="detail-header">
+        <div class="detail-title-wrap">
+          <button type="button" class="back-btn" id="btnBackHome">‹</button>
+          <div class="thumb-wrap" style="width:36px;height:36px;">
+            <img id="dispThumb2" class="thumb-img" style="width:36px;height:36px;" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%235b7346'/><circle cx='46' cy='52' r='16' fill='%23e04f5f'/></svg>" alt="Thumb" />
+            <span class="thumb-status" style="width:10px;height:10px;"></span>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:500;" id="dispCampName2">BITTUgagement Campaign</div>
+            <div style="font-size:12px;color:var(--text-secondary);"><span style="color:var(--accent-green);" id="dispCampStatus2">Active</span> · <span id="dispCampType2">Engagement</span></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="toggle-switch" id="campToggle"></div>
+          <span style="font-size:18px;color:var(--text-secondary);">⋮</span>
+        </div>
+      </div>
+
+      <div class="action-btns">
+        <button type="button" class="outline-btn" id="btnEditTop">✎ Edit</button>
+        <button type="button" class="outline-btn" id="btnDuplicate">❐ Duplicate</button>
+      </div>
+    </div>
+
+    <div class="detail-scroll-body">
+      <!-- Results Section -->
+      <div class="sub-header">
+        <h3>Results</h3>
+        <div class="link-blue" id="btnAnalyze">✺ Analyze</div>
+      </div>
+
+      <div class="card" style="padding:0 14px 14px;">
+        <div class="date-tabs">
+          <span style="color:var(--text-secondary);">📅</span>
+          <div class="date-tab" data-range="today">Today</div>
+          <div class="date-tab active" data-range="30d">Last 30 days</div>
+          <div class="date-tab" data-range="max">Maximum</div>
+        </div>
+
+        <div class="metrics-3" style="padding-top:14px;">
+          <div class="metric-box">
+            <div class="metric-val" id="dispDetSubs">1,863</div>
+            <div class="metric-lbl">Website Subscribes</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="dispDetCost"></div>
+            <div class="metric-lbl">Cost per Website Subscribe</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="dispDetSpent"></div>
+            <div class="metric-lbl">Amount spent</div>
+          </div>
+        </div>
+
+        <div class="budget-inline" id="btnBudgetInline">
+          <span id="dispDailyBudgetInline"></span> <span>✎</span>
+        </div>
+
+        <div class="reach-grid">
+          <div class="reach-box">
+            <div class="metric-val" id="dispReach">926,639</div>
+            <div class="metric-lbl">Reach</div>
+          </div>
+          <div class="reach-box">
+            <div class="metric-val" id="dispImpressions">1,629,026</div>
+            <div class="metric-lbl">Impressions</div>
+          </div>
+        </div>
+
+        <div class="show-more-row" id="btnResultsMore">⌄ Show more</div>
+      </div>
+
+      <!-- Setup Section -->
+      <div class="sub-header">
+        <h3>Setup</h3>
+        <div class="link-blue" id="btnEditSetup">Edit setup</div>
+      </div>
+
+      <div class="card" style="padding:4px 14px 14px;">
+        <div class="setup-item" id="rowSetupBudget">
+          <div class="setup-left">
+            <span>💳</span>
+            <div>
+              <div style="font-size:15px;font-weight:500;">Budget</div>
+              <div style="font-size:13px;color:var(--text-secondary);" id="dispSetupBudget"></div>
+            </div>
+          </div>
+          <span style="color:var(--text-secondary);">✎</span>
+        </div>
+
+        <div class="setup-item" id="rowSetupSchedule">
+          <div class="setup-left">
+            <span>📅</span>
+            <div>
+              <div style="font-size:15px;font-weight:500;">Schedule</div>
+              <div style="font-size:13px;color:var(--text-secondary);" id="dispSchedule">Dec 9, 2026 - ongoing</div>
+            </div>
+          </div>
+          <span style="color:var(--text-secondary);">✎</span>
+        </div>
+
+        <div class="expanded-setup-list" id="expandedSetupList">
+          <div class="setup-item" id="rowAdName">
+            <div class="setup-left">
+              <span>▣</span>
+              <div>
+                <div style="font-size:15px;font-weight:500;">Ad name</div>
+                <div style="font-size:13px;color:var(--text-secondary);" id="dispSetupAdName">New Engagement Ad</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);">✎</span>
+          </div>
+
+          <div class="setup-item" id="rowAudience" style="border-bottom:none;padding-bottom:6px;">
+            <div class="setup-left">
+              <span>👥</span>
+              <div>
+                <div style="font-size:15px;font-weight:500;">
+                  Audience <span class="saved-pill" id="dispAudiencePill">Saved audience</span>
+                </div>
+                <div style="font-size:13px;color:var(--text-secondary);" id="dispAudienceName">Ads market</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);">✎</span>
+          </div>
+
+          <div class="audience-box" id="dispAudienceDetails"></div>
+
+          <div class="setup-item" id="rowPlacements">
+            <div class="setup-left">
+              <span>🖥️</span>
+              <div style="max-width:270px;">
+                <div style="font-size:15px;font-weight:500;">Placements</div>
+                <div style="font-size:13px;color:var(--text-secondary);" id="dispPlacementsText"></div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);">✎</span>
+          </div>
+
+          <div class="setup-item" id="rowAdCreative">
+            <div class="setup-left">
+              <span>📝</span>
+              <div>
+                <div style="font-size:15px;font-weight:500;">Ad Creative</div>
+                <div style="font-size:13px;color:var(--text-secondary);" id="dispAdCreativeText">JOIN US</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);">✎</span>
+          </div>
+        </div>
+
+        <div class="show-more-row" id="btnSetupShowMore">⌄ Show more</div>
+      </div>
+
+      <!-- Ad Set Section -->
+      <div class="sub-header">
+        <h3>Ad Set</h3>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:12px;color:var(--accent-green);margin-bottom:4px;">● Active</div>
+            <div style="font-size:15px;font-weight:500;" id="dispAdSetName">New Engagement Ad Set</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;" id="dispAdSetDate">Dec 9, 2026 - ongoing</div>
+          </div>
+          <span style="color:var(--text-secondary);font-size:18px;">⋮</span>
+        </div>
+      </div>
+
+      <!-- Ad Section -->
+      <div class="sub-header">
+        <h3>Ad</h3>
+      </div>
+
+      <div class="card" style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img id="dispThumb3" class="thumb-img" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%235b7346'/><circle cx='46' cy='52' r='16' fill='%23e04f5f'/></svg>" alt="Ad" />
+            <div>
+              <div style="font-size:12px;color:var(--accent-green);margin-bottom:2px;">● Active</div>
+              <div style="font-size:15px;font-weight:500;" id="dispAdName">New Engagement Ad</div>
+              <div style="font-size:13px;color:var(--text-secondary);">Video</div>
+            </div>
+          </div>
+          <span style="color:var(--text-secondary);font-size:18px;">⋮</span>
+        </div>
+
+        <button type="button" class="preview-ad-btn" id="btnPreviewAd">
+          <span>▣</span> Preview Ad
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: AD PREVIEW SCREEN (ALL 6 PLACEMENTS) -->
+  <div id="screenPreview" class="screen hidden-right" style="padding-bottom: 64px;">
+    <div class="preview-header">
+      <button type="button" class="back-btn" id="btnClosePreview">‹</button>
+      <h2>Ad Preview</h2>
+    </div>
+
+    <!-- 1. FACEBOOK FEED -->
+    <div class="placement-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="background:#1877f2;color:#fff;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">f</span>
+        <span>FACEBOOK FEED</span>
+      </div>
+      <span>🎚️</span>
+    </div>
+
+    <div class="feed-mock">
+      <div class="feed-top">
+        <div class="feed-user">
+          <div class="feed-avatar" id="dispFbInit1">A</div>
+          <div>
+            <div style="font-size:14px;font-weight:500;" id="dispFbName1">Anurag Agency</div>
+            <div style="font-size:12px;color:#b0b3b8;">Ad · 🌐</div>
+          </div>
+        </div>
+        <div style="color:#b0b3b8;">••• &nbsp; ✕</div>
+      </div>
+
+      <div class="feed-caption" id="dispAdCaption1"></div>
+
+      <div class="video-box">
+        <video class="ad-vid-player" controls playsinline loop muted></video>
+        <button type="button" class="sound-icon-btn btn-sound-toggle" title="Toggle Sound">🔇</button>
+        <div class="no-video-placeholder no-vid-msg" style="display:none;">No video selected. Tap ⚙️ or Edit to upload a video.</div>
+      </div>
+
+      <div class="feed-cta-bar">
+        <div style="font-size:13px;font-weight:500;" id="dispHeadline1">Find Inner Peace Through Yoga</div>
+        <button type="button" class="cta-sub-btn" id="dispCta1">Subscribe</button>
+      </div>
+
+      <div class="feed-reactions">
+        <span>👍 <span class="likes-val">12</span></span>
+        <span class="comments-val">1 comment</span>
+      </div>
+
+      <div class="feed-actions">
+        <div>👍 Like</div>
+        <div>💬 Comment</div>
+        <div>↗ Share</div>
+      </div>
+    </div>
+
+    <!-- 2. FACEBOOK REELS -->
+    <div class="placement-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="background:#1877f2;color:#fff;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">f</span>
+        <span>FACEBOOK REELS</span>
+      </div>
+      <span>🎚️</span>
+    </div>
+
+    <div class="reel-story-mock">
+      <video class="ad-vid-player" playsinline loop muted autoplay></video>
+      <div class="no-video-placeholder no-vid-msg" style="display:none;">No video uploaded</div>
+      <div class="overlay-top">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="feed-avatar" style="width:30px;height:30px;font-size:12px;" id="dispFbInit2">A</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;" id="dispFbName2">Anurag Agency</div>
+            <div style="font-size:11px;color:#ddd;">Sponsored · Reel</div>
+          </div>
+        </div>
+        <div style="font-size:16px;">•••</div>
+      </div>
+      <div class="overlay-bottom-reel">
+        <div class="reel-engagement-row">
+          <span>👍 <span class="likes-val">12</span></span>
+          <span class="comments-val">1 comment</span>
+        </div>
+        <div class="reel-cta-bar">
+          <span style="font-size:12px;font-weight:500;" id="dispHeadline2">Find Inner Peace Through Yoga</span>
+          <span class="cta-sub-btn" style="padding:5px 10px;font-size:12px;" id="dispCta2">Subscribe</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. FACEBOOK STORIES -->
+    <div class="placement-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="background:#1877f2;color:#fff;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">f</span>
+        <span>FACEBOOK STORIES</span>
+      </div>
+      <span>🎚️</span>
+    </div>
+
+    <div class="reel-story-mock">
+      <video class="ad-vid-player" playsinline loop muted autoplay></video>
+      <div class="no-video-placeholder no-vid-msg" style="display:none;">No video uploaded</div>
+      <div class="overlay-top">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="feed-avatar" style="width:30px;height:30px;font-size:12px;" id="dispFbInit3">A</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;" id="dispFbName3">Anurag Agency</div>
+            <div style="font-size:11px;color:#ddd;">Sponsored</div>
+          </div>
+        </div>
+        <div style="font-size:16px;">••• &nbsp; ✕</div>
+      </div>
+      <div class="story-cta-pill">
+        <span>🔗</span>
+        <span id="dispCta3">Subscribe</span>
+      </div>
+      <div style="position:absolute;bottom:12px;left:14px;font-size:12px;color:#fff;font-weight:500;">Ad</div>
+    </div>
+
+    <!-- 4. INSTAGRAM FEED -->
+    <div class="placement-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span>📸</span>
+        <span>INSTAGRAM FEED</span>
+      </div>
+      <span>🎚️</span>
+    </div>
+
+    <div class="feed-mock">
+      <div class="feed-top">
+        <div class="feed-user">
+          <div class="feed-avatar ig-avatar" id="dispIgInit1">A</div>
+          <div>
+            <div style="font-size:14px;font-weight:500;" id="dispIgName1">Anurag Agency</div>
+            <div style="font-size:12px;color:#b0b3b8;">Sponsored</div>
+          </div>
+        </div>
+        <div style="color:#b0b3b8;">•••</div>
+      </div>
+
+      <div class="video-box">
+        <video class="ad-vid-player" controls playsinline loop muted></video>
+        <button type="button" class="sound-icon-btn btn-sound-toggle" title="Toggle Sound">🔇</button>
+        <div class="no-video-placeholder no-vid-msg" style="display:none;">No video selected. Tap ⚙️ or Edit to upload a video.</div>
+      </div>
+
+      <div class="feed-cta-bar">
+        <div style="font-size:13px;font-weight:500;" id="dispHeadline3">Find Inner Peace Through Yoga</div>
+        <button type="button" class="cta-sub-btn" id="dispCta4">Subscribe</button>
+      </div>
+
+      <div class="feed-reactions">
+        <span>❤️ <span class="likes-val">12</span></span>
+        <span class="comments-val">1 comment</span>
+      </div>
+
+      <div class="feed-caption" id="dispAdCaption2"></div>
+    </div>
+
+    <!-- 5. INSTAGRAM REELS -->
+    <div class="placement-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span>📸</span>
+        <span>INSTAGRAM REELS</span>
+      </div>
+      <span>🎚️</span>
+    </div>
+
+    <div class="reel-story-mock">
+      <video class="ad-vid-player" playsinline loop muted autoplay></video>
+      <div class="no-video-placeholder no-vid-msg" style="display:none;">No video uploaded</div>
+      <div class="overlay-top">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="feed-avatar ig-avatar" style="width:30px;height:30px;font-size:12px;" id="dispIgInit2">A</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;" id="dispIgName2">Anurag Agency</div>
+            <div style="font-size:11px;color:#ddd;">Sponsored · Reel</div>
+          </div>
+        </div>
+        <div style="font-size:16px;">•••</div>
+      </div>
+      <div class="overlay-bottom-reel">
+        <div class="reel-engagement-row">
+          <span>❤️ <span class="likes-val">12</span></span>
+          <span class="comments-val">1 comment</span>
+        </div>
+        <div class="reel-cta-bar">
+          <span style="font-size:12px;font-weight:500;" id="dispHeadline4">Find Inner Peace Through Yoga</span>
+          <span class="cta-sub-btn" style="padding:5px 10px;font-size:12px;" id="dispCta5">Subscribe</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. INSTAGRAM STORIES -->
+    <div class="placement-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span>📸</span>
+        <span>INSTAGRAM STORIES</span>
+      </div>
+      <span>🎚️</span>
+    </div>
+
+    <div class="reel-story-mock">
+      <video class="ad-vid-player" playsinline loop muted autoplay></video>
+      <div class="no-video-placeholder no-vid-msg" style="display:none;">No video uploaded</div>
+      <div class="overlay-top">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="feed-avatar ig-avatar" style="width:30px;height:30px;font-size:12px;" id="dispIgInit3">A</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;" id="dispIgName3">Anurag Agency</div>
+            <div style="font-size:11px;color:#ddd;">Keep watching</div>
+          </div>
+        </div>
+        <div style="font-size:16px;">••• &nbsp; ✕</div>
+      </div>
+      <div class="story-cta-pill">
+        <span>🔗</span>
+        <span id="dispCta6">Subscribe</span>
+      </div>
+      <div style="position:absolute;bottom:12px;left:14px;font-size:12px;color:#fff;font-weight:500;">Ad</div>
+    </div>
+
+    <div class="preview-footer-note">
+      Only previews for the placements your ad delivers to are shown
+    </div>
+  </div>
+
+  <!-- FIXED FLOATING META AI ORB & BOTTOM NAVIGATION BAR -->
+  <div class="meta-orb" id="btnOrb" title="Edit Data & Video">
+    <svg width="26" height="26" viewBox="0 0 36 36">
+      <defs>
+        <linearGradient id="metaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="50%" stop-color="#8b5cf6"/>
+          <stop offset="100%" stop-color="#ec4899"/>
+        </linearGradient>
+      </defs>
+      <g fill="url(#metaGrad)">
+        <ellipse cx="18" cy="7" rx="3" ry="4.5" transform="rotate(0 18 18)"/>
+        <ellipse cx="18" cy="7" rx="3" ry="4.5" transform="rotate(45 18 18)"/>
+        <ellipse cx="18" cy="7" rx="3" ry="4.5" transform="rotate(90 18 18)"/>
+        <ellipse cx="18" cy="7" rx="3" ry="4.5" transform="rotate(135 18 18)"/>
+        <ellipse cx="18" cy="7" rx="3" ry="4.5" transform="rotate(180 18 18)"/>
+        <ellipse cx="18" cy="7" rx="3" ry="4.5" transform="rotate(225 18 18)"/>
+        <ellipse cx="18" cy="7" rx="3" ry="4.5" transform="rotate(270 18 18)"/>
+        <ellipse cx="18" cy="7" rx="3" ry="4.5" transform="rotate(315 18 18)"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="bottom-nav" id="mainBottomNav">
+    <div class="nav-item active" id="navHomeBtn" style="cursor:pointer;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L3 10.2V21h6.5v-6h5v6H21V10.2L12 3z"/></svg>
+    </div>
+    <div class="nav-item">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>
+    </div>
+    <div class="nav-item">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+</div>
+
+<!-- SLIDE-UP DATE FILTER & CUSTOM CALENDAR SHEET -->
+<div class="sheet-backdrop" id="dateSheetBackdrop">
+  <div class="bottom-sheet" id="dateSheet">
+    <div id="datePresetView">
+      <div class="sheet-header">
+        <h3>Filter by date</h3>
+        <button type="button" class="back-btn" id="btnCloseDateSheet">✕</button>
+      </div>
+
+      <div class="date-option-row" data-preset="max" data-chip="Maximum">
+        <div>
+          <div class="date-opt-title">Maximum</div>
+          <div class="date-opt-sub">Nov 13 2023 - Dec 13 2026</div>
+        </div>
+        <div class="radio-circle"></div>
+      </div>
+
+      <div class="date-option-row" data-preset="today" data-chip="Today">
+        <div>
+          <div class="date-opt-title">Today</div>
+          <div class="date-opt-sub">Dec 13</div>
+        </div>
+        <div class="radio-circle"></div>
+      </div>
+
+      <div class="date-option-row" data-preset="yesterday" data-chip="Yesterday">
+        <div>
+          <div class="date-opt-title">Yesterday</div>
+          <div class="date-opt-sub">Dec 12</div>
+        </div>
+        <div class="radio-circle"></div>
+      </div>
+
+      <div class="date-option-row" data-preset="7d" data-chip="Last 7 days">
+        <div>
+          <div class="date-opt-title">Last 7 days</div>
+          <div class="date-opt-sub">Dec 6 - 12</div>
+        </div>
+        <div class="radio-circle"></div>
+      </div>
+
+      <div class="date-option-row" data-preset="30d" data-chip="Last 30 days">
+        <div>
+          <div class="date-opt-title">Last 30 days</div>
+          <div class="date-opt-sub">Nov 13 - Dec 12</div>
+        </div>
+        <div class="radio-circle"></div>
+      </div>
+
+      <div class="date-option-row" data-preset="week" data-chip="This week">
+        <div>
+          <div class="date-opt-title">This week</div>
+          <div class="date-opt-sub">Dec 13</div>
+        </div>
+        <div class="radio-circle"></div>
+      </div>
+
+      <div class="date-option-row" data-preset="month" data-chip="This month">
+        <div>
+          <div class="date-opt-title">This month</div>
+          <div class="date-opt-sub">Dec 1 - 13</div>
+        </div>
+        <div class="radio-circle"></div>
+      </div>
+
+      <div class="custom-range-row" id="btnOpenCustomCal">
+        <span>Custom date range</span>
+        <span style="color:var(--text-secondary);font-size:18px;">›</span>
+      </div>
+    </div>
+
+    <div id="dateCustomCalView" style="display:none;">
+      <div class="sheet-header">
+        <h3>Filter by date</h3>
+        <button type="button" class="back-btn" id="btnCloseCalSheet">✕</button>
+      </div>
+
+      <div class="cal-top-range">
+        <div style="font-size:15px;font-weight:600;" id="calRangeLabel">Dec 1 2026 - Dec 13 2026</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">You can see up to 37 months of data.</div>
+      </div>
+
+      <div class="cal-month-bar">
+        <button type="button" class="cal-nav-btn" id="btnPrevMonth">‹</button>
+        <span id="calMonthTitle">Dec 2026</span>
+        <button type="button" class="cal-nav-btn" id="btnNextMonth">›</button>
+      </div>
+
+      <div class="cal-weekdays">
+        <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+      </div>
+
+      <div class="cal-days-grid" id="calDaysGrid"></div>
+
+      <div class="cal-quick-btns">
+        <button type="button" class="cal-quick-btn" id="btnCal7d">Last 7 days</button>
+        <button type="button" class="cal-quick-btn" id="btnCal30d">Last 30 days</button>
+        <button type="button" class="cal-quick-btn" id="btnCalWeek">This week</button>
+      </div>
+
+      <div class="cal-done-wrap">
+        <button type="button" class="cal-done-btn" id="btnCalDone">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE NEW CAMPAIGN MODAL (+ BUTTON) -->
+<div class="modal-backdrop" id="createCampaignModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3>Add Campaign (Top of List)</h3>
+      <button type="button" class="back-btn" id="btnCloseCreateModal">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label>Campaign Name</label>
+      <input type="text" id="newCampName" placeholder="Enter campaign name" />
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Campaign Type</label>
+        <input type="text" id="newCampType" list="newCampTypeList" value="Engagement" />
+        <datalist id="newCampTypeList">
+          <option value="Engagement"></option>
+          <option value="Leads"></option>
+          <option value="Sales"></option>
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="newCampStatus">
+          <option value="Active">Active</option>
+          <option value="Off">Off</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Website Subscribes</label>
+        <input type="text" id="newCampSubs" value="1,250" />
+      </div>
+      <div class="form-group">
+        <label>Cost per Website Subscribe</label>
+        <input type="text" id="newCampCost" value="₹18.50" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Spent</label>
+      <input type="text" id="newCampSpent" value="₹23,125.00" />
+    </div>
+
+    <button type="button" class="save-btn" id="btnAddCampaignTop">Add Campaign</button>
+  </div>
+</div>
+
+<!-- FULL EDIT / SETTINGS / THEME / CAMPAIGN ORDER MODAL -->
+<div class="modal-backdrop" id="editorModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3>Settings & Edit Everything</h3>
+      <button type="button" class="back-btn" id="btnCloseModal">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label>Theme (Dark / Light)</label>
+      <div class="theme-switch-box">
+        <button type="button" class="theme-choice-btn active-theme" id="btnThemeDark">🌙 Dark Theme</button>
+        <button type="button" class="theme-choice-btn" id="btnThemeLight">☀️ Light Theme</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Campaign Order (Move Up / Down)</label>
+      <div class="order-manager-box" id="settingsCampaignOrderList"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Upload New Ad Video (Saves in browser)</label>
+      <input type="file" id="inVideoFile" accept="video/*" />
+      <div class="video-btn-row">
+        <button type="button" class="remove-vid-btn" id="btnRemoveVideo">🗑️ Remove Current Video</button>
+        <span id="videoStatusBadge" style="font-size:12px;color:var(--text-secondary);"></span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Upload Thumbnail Image (Optional)</label>
+      <input type="file" id="inThumbFile" accept="image/*" />
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Ad Account Name</label>
+        <input type="text" id="inAccountName" />
+      </div>
+      <div class="form-group">
+        <label>Facebook Page Name</label>
+        <input type="text" id="inPageName" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Selected Campaign Name</label>
+        <input type="text" id="inCampName" />
+      </div>
+      <div class="form-group">
+        <label>Campaign Type (Leads / Engagement)</label>
+        <input type="text" id="inCampType" list="campTypeList" />
+        <datalist id="campTypeList">
+          <option value="Engagement"></option>
+          <option value="Leads"></option>
+          <option value="Sales"></option>
+          <option value="Traffic"></option>
+        </datalist>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Top Total Amount Spent</label>
+        <input type="text" id="inTotalSpent" />
+      </div>
+      <div class="form-group">
+        <label>Spending Limit Remaining (Red)</label>
+        <input type="text" id="inRemainingAmount" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Active Card Spent</label>
+        <input type="text" id="inHomeSpent" />
+      </div>
+      <div class="form-group">
+        <label>Active Card Subscribes</label>
+        <input type="text" id="inHomeSubs" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Active Card Cost / Subscribe</label>
+        <input type="text" id="inHomeCost" />
+      </div>
+      <div class="form-group">
+        <label>Detail Subscribes</label>
+        <input type="text" id="inDetSubs" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Detail Cost / Subscribe</label>
+        <input type="text" id="inDetCost" />
+      </div>
+      <div class="form-group">
+        <label>Detail Amount Spent</label>
+        <input type="text" id="inDetSpent" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Daily Budget</label>
+        <input type="text" id="inDailyBudget" />
+      </div>
+      <div class="form-group">
+        <label>Schedule</label>
+        <input type="text" id="inSchedule" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Reach</label>
+        <input type="text" id="inReach" />
+      </div>
+      <div class="form-group">
+        <label>Impressions</label>
+        <input type="text" id="inImpressions" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Ad Set Name</label>
+        <input type="text" id="inAdSetName" />
+      </div>
+      <div class="form-group">
+        <label>Ad Name</label>
+        <input type="text" id="inAdName" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Audience Name</label>
+        <input type="text" id="inAudienceName" />
+      </div>
+      <div class="form-group">
+        <label>Audience Badge</label>
+        <input type="text" id="inAudiencePill" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Audience Targeting Details</label>
+      <textarea id="inAudienceDetails" rows="4"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Placements Text</label>
+      <textarea id="inPlacementsText" rows="2"></textarea>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Ad Creative Label</label>
+        <input type="text" id="inAdCreativeText" />
+      </div>
+      <div class="form-group">
+        <label>CTA Button Text</label>
+        <input type="text" id="inCtaText" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Ad Likes Count</label>
+        <input type="text" id="inLikesCount" />
+      </div>
+      <div class="form-group">
+        <label>Ad Comments Text</label>
+        <input type="text" id="inCommentsCount" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Ad Headline</label>
+      <input type="text" id="inHeadline" />
+    </div>
+
+    <div class="form-group">
+      <label>Ad Primary Text / Caption</label>
+      <textarea id="inAdCaption" rows="2"></textarea>
+    </div>
+
+    <button type="button" class="save-btn" id="btnSaveData">Save & Apply All Changes</button>
+    <button type="button" class="reset-btn" id="btnResetDefaults">Reset Everything to Default</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  function formatAmountHTML(val, sizePx) {
+    var clean = String(val || "").replace(/^₹\s*/, "");
+    var h = sizePx || 15;
+    var w = Math.round(h * 0.65);
+    var svg = '<svg class="inr-svg" width="' + w + '" height="' + h + '" viewBox="0 0 13 20" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M1.5 2.5H11.5M1.5 6.8H11.5M5.2 2.5C8.2 2.5 9.6 4.1 9.6 6.8C9.6 9.6 7.8 11.2 4.4 11.2H2.2L9.4 18.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter"/>' +
+      '</svg>';
+    return svg + '<span>' + clean + '</span>';
+  }
+
+  var defaultThumb = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%235b7346'/><circle cx='46' cy='52' r='16' fill='%23e04f5f'/><rect x='15' y='72' width='70' height='22' fill='%23c4a468'/></svg>";
+
+  var defaultState = {
+    theme: "dark",
+    accountName: "Ads market",
+    dateChipLabel: "Date",
+    dateSelectedActive: false,
+    totalSpent: "₹33,538.06",
+    remainingAmount: "₹6.36 remaining",
+    detSubs: "1,863",
+    detCost: "₹18.05",
+    detSpent: "₹33,538.06",
+    dailyBudget: "₹1,500.00",
+    schedule: "Dec 9, 2026 - ongoing",
+    reach: "926,639",
+    impressions: "1,629,026",
+    adSetName: "Engagement Ad Set",
+    adName: "Engagement Ad",
+    audienceName: "Ads market",
+    audiencePill: "Saved audience",
+    audienceDetails: "Include these locations: India, Nepal, Bangladesh\nAge: 18 +\nGender: Men and Women\nInclude people who match: Rajasthan Royals (cricket team), England cricket team (cricket team), The Ashes (c...\nDetailed Targeting expanded",
+    placementsText: "Facebook: Feeds, In-Stream Reels, Marketplace, Stories, Facebook Reels, Notifications, Instagram: Stories, Feed, Reels",
+    adCreativeText: "JOIN US",
+    pageName: "Anurag Agency",
+    ctaText: "Subscribe",
+    likesCount: "12",
+    commentsCount: "1 comment",
+    adCaption: "Yoga is an ancient art that connects the mind and body.\nIt is an exercise that we perform",
+    headline: "Find Inner Peace Through Yoga",
+    thumbData: "",
+    videoMode: "default",
+    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+    selectedCampaignIndex: 0,
+    campaigns: [
+      {
+        id: "camp-1",
+        name: "BITTUgagement Campaign",
+        status: "Active",
+        type: "Engagement",
+        subs: "1,863",
+        cost: "₹18.05",
+        spent: "₹33,538.06"
+      }
+    ]
+  };
+
+  var appState = Object.assign({}, defaultState);
+
+  try {
+    var saved = localStorage.getItem("adsManagerCloneFinalV11");
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      appState = Object.assign({}, defaultState, parsed);
+      if (!Array.isArray(appState.campaigns) || appState.campaigns.length === 0) {
+        appState.campaigns = defaultState.campaigns.slice();
+      }
+    }
+  } catch (e) {}
+
+  function persistState() {
+    try {
+      var toStore = Object.assign({}, appState);
+      if (toStore.videoUrl && toStore.videoUrl.indexOf("blob:") === 0) {
+        toStore.videoUrl = "";
+      }
+      localStorage.setItem("adsManagerCloneFinalV11", JSON.stringify(toStore));
+    } catch (e) {}
+  }
+
+  function applyTheme() {
+    var isLight = appState.theme === "light";
+    if (isLight) {
+      document.body.classList.add("light-theme");
+    } else {
+      document.body.classList.remove("light-theme");
+    }
+    var darkBtn = document.getElementById("btnThemeDark");
+    var lightBtn = document.getElementById("btnThemeLight");
+    if (darkBtn && lightBtn) {
+      darkBtn.classList.toggle("active-theme", !isLight);
+      lightBtn.classList.toggle("active-theme", isLight);
+    }
+  }
+
+  function openVideoDB() {
+    return new Promise(function(resolve, reject) {
+      if (!window.indexedDB) return reject("No IDB");
+      var req = indexedDB.open("AdsManagerVideoDB", 1);
+      req.onupgradeneeded = function() {
+        req.result.createObjectStore("videos");
+      };
+      req.onsuccess = function() { resolve(req.result); };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+
+  function saveVideoBlob(blob) {
+    return openVideoDB().then(function(db) {
+      var tx = db.transaction("videos", "readwrite");
+      tx.objectStore("videos").put(blob, "adVideo");
+    }).catch(function() {});
+  }
+
+  function deleteVideoBlob() {
+    return openVideoDB().then(function(db) {
+      var tx = db.transaction("videos", "readwrite");
+      tx.objectStore("videos").delete("adVideo");
+    }).catch(function() {});
+  }
+
+  function loadSavedVideoBlob() {
+    if (appState.videoMode !== "custom") return;
+    openVideoDB().then(function(db) {
+      var tx = db.transaction("videos", "readonly");
+      var req = tx.objectStore("videos").get("adVideo");
+      req.onsuccess = function() {
+        if (req.result) {
+          appState.videoUrl = URL.createObjectURL(req.result);
+          renderUI();
+        }
+      };
+    }).catch(function() {});
+  }
+
+  function getActiveCampaign() {
+    var idx = appState.selectedCampaignIndex || 0;
+    if (idx < 0 || idx >= appState.campaigns.length) idx = 0;
+    return appState.campaigns[idx];
+  }
+
+  function moveCampaign(index, direction) {
+    var targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= appState.campaigns.length) return;
+    var temp = appState.campaigns[index];
+    appState.campaigns[index] = appState.campaigns[targetIdx];
+    appState.campaigns[targetIdx] = temp;
+    if (appState.selectedCampaignIndex === index) {
+      appState.selectedCampaignIndex = targetIdx;
+    } else if (appState.selectedCampaignIndex === targetIdx) {
+      appState.selectedCampaignIndex = index;
+    }
+    persistState();
+    renderCampaignsList();
+    renderSettingsOrderList();
+  }
+
+  function renderSettingsOrderList() {
+    var box = document.getElementById("settingsCampaignOrderList");
+    if (!box) return;
+    box.innerHTML = "";
+    appState.campaigns.forEach(function(camp, idx) {
+      var row = document.createElement("div");
+      row.className = "order-row-item";
+      row.innerHTML =
+        '<span style="font-weight:500;">' + (idx + 1) + '. ' + escapeHTML(camp.name) + '</span>' +
+        '<div>' +
+          '<button type="button" class="order-mini-btn up-btn" title="Move Up">↑</button>' +
+          '<button type="button" class="order-mini-btn dn-btn" title="Move Down">↓</button>' +
+        '</div>';
+      row.querySelector(".up-btn").addEventListener("click", function() { moveCampaign(idx, -1); });
+      row.querySelector(".dn-btn").addEventListener("click", function() { moveCampaign(idx, 1); });
+      box.appendChild(row);
+    });
+  }
+
+  function renderCampaignsList() {
+    var container = document.getElementById("campaignsListContainer");
+    container.innerHTML = "";
+    var activeCount = appState.campaigns.filter(function(c) { return c.status === "Active"; }).length;
+    document.getElementById("dispActiveText").textContent = activeCount + " active campaign" + (activeCount === 1 ? "" : "s");
+
+    var thumbSrc = appState.thumbData || defaultThumb;
+
+    appState.campaigns.forEach(function(camp, idx) {
+      var card = document.createElement("div");
+      card.className = "campaign-card";
+
+      var isOff = camp.status !== "Active";
+      var statusClass = isOff ? "" : "active-label";
+
+      card.innerHTML =
+        '<div class="camp-top">' +
+          '<div class="camp-info">' +
+            '<div class="thumb-wrap">' +
+              '<img class="thumb-img" src="' + thumbSrc + '" alt="Ad Thumb" />' +
+              '<span class="thumb-status" style="' + (isOff ? 'background:#6b7280;' : '') + '"></span>' +
+            '</div>' +
+            '<div>' +
+              '<div class="camp-name">' + escapeHTML(camp.name) + '</div>' +
+              '<div class="camp-status-line"><span class="' + statusClass + '">' + escapeHTML(camp.status) + '</span> · <span>' + escapeHTML(camp.type) + '</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="color:var(--text-secondary);font-size:18px;">⋮</div>' +
+        '</div>' +
+        '<div class="metrics-3">' +
+          '<div class="metric-box">' +
+            '<div class="metric-val">' + escapeHTML(camp.subs) + '</div>' +
+            '<div class="metric-lbl">Website Subscribes</div>' +
+          '</div>' +
+          '<div class="metric-box">' +
+            '<div class="metric-val">' + formatAmountHTML(camp.cost, 15) + '</div>' +
+            '<div class="metric-lbl">Cost per Website Subscribe</div>' +
+          '</div>' +
+          '<div class="metric-box">' +
+            '<div class="metric-val">' + formatAmountHTML(camp.spent, 15) + '</div>' +
+            '<div class="metric-lbl">Spent</div>' +
+          '</div>' +
+        '</div>';
+
+      card.addEventListener("click", function() {
+        appState.selectedCampaignIndex = idx;
+        persistState();
+        renderUI();
+        handleCampaignTap(card);
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  function escapeHTML(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatRemainingHTML(remStr) {
+    var raw = String(remStr || "");
+    var hasRem = /remaining/i.test(raw);
+    var numPart = raw.replace(/remaining/i, "").trim().replace(/^₹\s*/, "");
+    return formatAmountHTML(numPart, 14) + (hasRem ? '<span style="margin-left:4px;">remaining</span>' : '');
+  }
+
+  function syncFixedChrome(screenName) {
+    var nav = document.getElementById("mainBottomNav");
+    var orb = document.getElementById("btnOrb");
+    if (screenName === "home") {
+      nav.classList.remove("hidden-nav");
+      orb.classList.remove("detail-orb-pos");
+      orb.style.display = "flex";
+    } else if (screenName === "detail") {
+      nav.classList.add("hidden-nav");
+      orb.classList.add("detail-orb-pos");
+      orb.style.display = "flex";
+    } else {
+      nav.classList.add("hidden-nav");
+      orb.style.display = "none";
+    }
+  }
+
+  function renderUI() {
+    applyTheme();
+    var activeCamp = getActiveCampaign();
+
+    document.getElementById("dispAccountName").textContent = appState.accountName;
+    var dateChip = document.getElementById("btnDateFilter");
+    document.getElementById("dispDateChipText").textContent = appState.dateChipLabel || "Date";
+    dateChip.classList.toggle("date-selected", Boolean(appState.dateSelectedActive));
+
+    document.getElementById("dispTotalSpent").innerHTML = formatAmountHTML(appState.totalSpent, 20);
+    document.getElementById("dispRemainingAmount").innerHTML = formatRemainingHTML(appState.remainingAmount);
+
+    document.getElementById("dispCampName2").textContent = activeCamp.name;
+    document.getElementById("dispCampType2").textContent = activeCamp.type;
+    var isOff = activeCamp.status !== "Active";
+    document.getElementById("dispCampStatus2").textContent = activeCamp.status;
+    document.getElementById("dispCampStatus2").style.color = isOff ? "var(--text-secondary)" : "var(--accent-green)";
+    document.getElementById("campToggle").classList.toggle("off", isOff);
+
+    document.getElementById("dispDetSubs").textContent = appState.detSubs;
+    document.getElementById("dispDetCost").innerHTML = formatAmountHTML(appState.detCost, 15);
+    document.getElementById("dispDetSpent").innerHTML = formatAmountHTML(appState.detSpent, 15);
+
+    document.getElementById("dispDailyBudgetInline").innerHTML = formatAmountHTML(appState.dailyBudget, 12) + " daily budget";
+    document.getElementById("dispSetupBudget").innerHTML = formatAmountHTML(appState.dailyBudget, 12) + " INR per day, Highest Volume";
+    document.getElementById("dispSchedule").textContent = appState.schedule;
+    document.getElementById("dispAdSetDate").textContent = appState.schedule;
+
+    document.getElementById("dispReach").textContent = appState.reach;
+    document.getElementById("dispImpressions").textContent = appState.impressions;
+
+    document.getElementById("dispAdSetName").textContent = appState.adSetName;
+    document.getElementById("dispAdName").textContent = appState.adName;
+    document.getElementById("dispSetupAdName").textContent = appState.adName;
+
+    document.getElementById("dispAudienceName").textContent = appState.audienceName;
+    document.getElementById("dispAudiencePill").textContent = appState.audiencePill;
+    document.getElementById("dispAudienceDetails").innerHTML = String(appState.audienceDetails || "").replace(/\n/g, "<br/>");
+    document.getElementById("dispPlacementsText").textContent = appState.placementsText;
+    document.getElementById("dispAdCreativeText").textContent = appState.adCreativeText;
+
+    var pName = appState.pageName || "Anurag Agency";
+    var initChar = pName.trim().charAt(0).toUpperCase() || "A";
+    ["dispFbName1", "dispFbName2", "dispFbName3", "dispIgName1", "dispIgName2", "dispIgName3"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = pName;
+    });
+    ["dispFbInit1", "dispFbInit2", "dispFbInit3", "dispIgInit1", "dispIgInit2", "dispIgInit3"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = initChar;
+    });
+
+    ["dispCta1", "dispCta2", "dispCta3", "dispCta4", "dispCta5", "dispCta6"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = appState.ctaText;
+    });
+    ["dispHeadline1", "dispHeadline2", "dispHeadline3", "dispHeadline4"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = appState.headline;
+    });
+
+    document.querySelectorAll(".likes-val").forEach(function(el) {
+      el.textContent = appState.likesCount;
+    });
+    document.querySelectorAll(".comments-val").forEach(function(el) {
+      el.textContent = appState.commentsCount;
+    });
+
+    var capHTML = String(appState.adCaption || "").replace(/\n/g, "<br/>") + ' ...<span style="color:#b0b3b8;">See more</span>';
+    document.getElementById("dispAdCaption1").innerHTML = capHTML;
+    document.getElementById("dispAdCaption2").innerHTML = capHTML;
+
+    var thumbSrc = appState.thumbData || defaultThumb;
+    document.getElementById("dispThumb2").src = thumbSrc;
+    document.getElementById("dispThumb3").src = thumbSrc;
+
+    renderCampaignsList();
+    renderSettingsOrderList();
+
+    var vids = document.querySelectorAll(".ad-vid-player");
+    var noMsgs = document.querySelectorAll(".no-vid-msg");
+    var soundBtns = document.querySelectorAll(".btn-sound-toggle");
+
+    if (appState.videoMode === "none" || !appState.videoUrl) {
+      vids.forEach(function(v) {
+        v.style.display = "none";
+        v.removeAttribute("src");
+      });
+      soundBtns.forEach(function(b) { b.style.display = "none"; });
+      noMsgs.forEach(function(m) { m.style.display = "block"; });
+    } else {
+      vids.forEach(function(v) {
+        v.style.display = "block";
+        if (v.getAttribute("src") !== appState.videoUrl) {
+          v.setAttribute("src", appState.videoUrl);
+        }
+      });
+      soundBtns.forEach(function(b) { b.style.display = "flex"; });
+      noMsgs.forEach(function(m) { m.style.display = "none"; });
+    }
+  }
+
+  function openDateSheet() {
+    document.getElementById("datePresetView").style.display = "block";
+    document.getElementById("dateCustomCalView").style.display = "none";
+    document.getElementById("dateSheetBackdrop").classList.add("open");
+  }
+
+  function closeDateSheet() {
+    document.getElementById("dateSheetBackdrop").classList.remove("open");
+  }
+
+  function applyPresetRange(preset, rowEl) {
+    document.querySelectorAll(".date-option-row").forEach(function(r) { r.classList.remove("selected"); });
+    if (rowEl) {
+      rowEl.classList.add("selected");
+      appState.dateChipLabel = rowEl.getAttribute("data-chip") || "Date";
+      appState.dateSelectedActive = true;
+    }
+
+    var camp = getActiveCampaign();
+    if (preset === "max") {
+      appState.totalSpent = "₹33,538.06";
+      camp.spent = "₹33,538.06";
+      camp.subs = "1,863";
+      camp.cost = "₹18.05";
+    } else if (preset === "today") {
+      appState.totalSpent = "₹1,451.32";
+      camp.spent = "₹1,451.32";
+      camp.subs = "38";
+      camp.cost = "₹38.19";
+    } else if (preset === "yesterday") {
+      appState.totalSpent = "₹2,180.50";
+      camp.spent = "₹2,180.50";
+      camp.subs = "94";
+      camp.cost = "₹23.19";
+    } else if (preset === "7d") {
+      appState.totalSpent = "₹11,420.00";
+      camp.spent = "₹11,420.00";
+      camp.subs = "612";
+      camp.cost = "₹18.66";
+    } else if (preset === "30d") {
+      appState.totalSpent = "₹29,840.25";
+      camp.spent = "₹29,840.25";
+      camp.subs = "1,640";
+      camp.cost = "₹18.20";
+    } else if (preset === "week") {
+      appState.totalSpent = "₹8,650.40";
+      camp.spent = "₹8,650.40";
+      camp.subs = "470";
+      camp.cost = "₹18.40";
+    } else if (preset === "month") {
+      appState.totalSpent = "₹19,210.80";
+      camp.spent = "₹19,210.80";
+      camp.subs = "1,055";
+      camp.cost = "₹18.21";
+    }
+
+    persistState();
+    renderUI();
+    closeDateSheet();
+  }
+
+  var calYear = 2026;
+  var calMonth = 11;
+  var rangeStartDay = 1;
+  var rangeEndDay = 13;
+  var monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  function renderCalendar() {
+    document.getElementById("calMonthTitle").textContent = monthNames[calMonth] + " " + calYear;
+    var mName = monthNames[calMonth];
+    var startD = Math.min(rangeStartDay, rangeEndDay);
+    var endD = Math.max(rangeStartDay, rangeEndDay);
+    document.getElementById("calRangeLabel").textContent = mName + " " + startD + " " + calYear + " - " + mName + " " + endD + " " + calYear;
+
+    var firstDay = new Date(calYear, calMonth, 1).getDay();
+    var mondayOffset = (firstDay + 6) % 7;
+    var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    var grid = document.getElementById("calDaysGrid");
+    grid.innerHTML = "";
+
+    for (var i = 0; i < mondayOffset; i++) {
+      var empty = document.createElement("div");
+      grid.appendChild(empty);
+    }
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      (function(dayNum) {
+        var cell = document.createElement("div");
+        cell.className = "cal-day";
+        cell.textContent = dayNum;
+        if (dayNum >= startD && dayNum <= endD) cell.classList.add("in-range");
+        if (dayNum === startD) cell.classList.add("range-start");
+        if (dayNum === endD) cell.classList.add("range-end");
+
+        cell.addEventListener("click", function() {
+          if (rangeStartDay !== rangeEndDay) {
+            rangeStartDay = dayNum;
+            rangeEndDay = dayNum;
+          } else {
+            rangeEndDay = dayNum;
+          }
+          renderCalendar();
+        });
+        grid.appendChild(cell);
+      })(d);
+    }
+  }
+
+  function openCustomCal() {
+    document.getElementById("datePresetView").style.display = "none";
+    document.getElementById("dateCustomCalView").style.display = "block";
+    renderCalendar();
+  }
+
+  function applyCustomCalDone() {
+    var startD = Math.min(rangeStartDay, rangeEndDay);
+    var endD = Math.max(rangeStartDay, rangeEndDay);
+    var mName = monthNames[calMonth];
+    appState.dateChipLabel = startD === endD ? (mName + " " + startD) : (mName + " " + startD + " - " + mName + " " + endD);
+    appState.dateSelectedActive = true;
+
+    var span = Math.max(1, endD - startD + 1);
+    var customSpend = (span * 1450.5).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var customSubs = (span * 78).toLocaleString("en-IN");
+
+    var camp = getActiveCampaign();
+    appState.totalSpent = "₹" + customSpend;
+    camp.spent = "₹" + customSpend;
+    camp.subs = customSubs;
+    camp.cost = "₹18.60";
+
+    persistState();
+    renderUI();
+    closeDateSheet();
+  }
+
+  function handleCampaignTap(card) {
+    card.classList.add("pressed");
+    setTimeout(function() {
+      card.classList.remove("pressed");
+      document.getElementById("screenHome").className = "screen hidden-left";
+      document.getElementById("screenDetail").className = "screen active";
+      document.querySelector(".detail-scroll-body").scrollTop = 0;
+      syncFixedChrome("detail");
+    }, 160);
+  }
+
+  function goBackHome() {
+    document.querySelectorAll(".ad-vid-player").forEach(function(v) {
+      v.pause();
+    });
+    document.getElementById("screenPreview").className = "screen hidden-right";
+    document.getElementById("screenDetail").className = "screen hidden-right";
+    document.getElementById("screenHome").className = "screen active";
+    syncFixedChrome("home");
+  }
+
+  function openPreviewWithFeedback(btnEl) {
+    if (btnEl) {
+      btnEl.classList.add("clicking");
+    }
+    setTimeout(function() {
+      if (btnEl) {
+        btnEl.classList.remove("clicking");
+      }
+      document.getElementById("screenDetail").className = "screen hidden-left";
+      document.getElementById("screenPreview").className = "screen active";
+      document.getElementById("screenPreview").scrollTop = 0;
+      syncFixedChrome("preview");
+      if (appState.videoMode !== "none" && appState.videoUrl) {
+        document.querySelectorAll(".ad-vid-player").forEach(function(v) {
+          v.play().catch(function() {});
+        });
+      }
+    }, 180);
+  }
+
+  function closePreview() {
+    document.querySelectorAll(".ad-vid-player").forEach(function(v) {
+      v.pause();
+    });
+    document.getElementById("screenPreview").className = "screen hidden-right";
+    document.getElementById("screenDetail").className = "screen active";
+    syncFixedChrome("detail");
+  }
+
+  function toggleVideoSound(btnEl) {
+    var box = btnEl.closest(".video-box");
+    var vid = box ? box.querySelector("video") : null;
+    if (!vid) return;
+    vid.muted = !vid.muted;
+    if (!vid.muted) {
+      vid.play().catch(function() {});
+      btnEl.textContent = "🔊";
+    } else {
+      btnEl.textContent = "🔇";
+    }
+  }
+
+  function toggleSetupMore() {
+    var list = document.getElementById("expandedSetupList");
+    var btn = document.getElementById("btnSetupShowMore");
+    var isOpen = list.classList.toggle("open");
+    btn.textContent = isOpen ? "⌃ Show less" : "⌄ Show more";
+  }
+
+  function toggleCampaignState() {
+    var sw = document.getElementById("campToggle");
+    var camp = getActiveCampaign();
+    var isNowOff = !sw.classList.contains("off");
+    camp.status = isNowOff ? "Off" : "Active";
+    persistState();
+    renderUI();
+  }
+
+  function selectRange(range, el) {
+    document.querySelectorAll(".date-tab").forEach(function(t) { t.classList.remove("active"); });
+    el.classList.add("active");
+    if (range === "30d") {
+      document.getElementById("dispDetSubs").textContent = appState.detSubs;
+      document.getElementById("dispDetCost").innerHTML = formatAmountHTML(appState.detCost, 15);
+      document.getElementById("dispDetSpent").innerHTML = formatAmountHTML(appState.detSpent, 15);
+    } else if (range === "max") {
+      var camp = getActiveCampaign();
+      document.getElementById("dispDetSubs").textContent = camp.subs;
+      document.getElementById("dispDetCost").innerHTML = formatAmountHTML(camp.cost, 15);
+      document.getElementById("dispDetSpent").innerHTML = formatAmountHTML(appState.totalSpent, 15);
+    } else {
+      document.getElementById("dispDetSubs").textContent = "42";
+      document.getElementById("dispDetCost").innerHTML = formatAmountHTML("₹17.80", 15);
+      document.getElementById("dispDetSpent").innerHTML = formatAmountHTML("₹747.60", 15);
+    }
+  }
+
+  function openCreateCampaignModal() {
+    document.getElementById("newCampName").value = "";
+    document.getElementById("newCampType").value = "Engagement";
+    document.getElementById("newCampStatus").value = "Active";
+    document.getElementById("newCampSubs").value = "1,250";
+    document.getElementById("newCampCost").value = "₹18.50";
+    document.getElementById("newCampSpent").value = "₹23,125.00";
+    document.getElementById("createCampaignModal").classList.add("open");
+  }
+
+  function closeCreateCampaignModal() {
+    document.getElementById("createCampaignModal").classList.remove("open");
+  }
+
+  function openEditor() {
+    var activeCamp = getActiveCampaign();
+    document.getElementById("inAccountName").value = appState.accountName;
+    document.getElementById("inPageName").value = appState.pageName;
+    document.getElementById("inCampName").value = activeCamp.name;
+    document.getElementById("inCampType").value = activeCamp.type;
+    document.getElementById("inTotalSpent").value = appState.totalSpent;
+    document.getElementById("inRemainingAmount").value = appState.remainingAmount;
+    document.getElementById("inHomeSpent").value = activeCamp.spent;
+    document.getElementById("inHomeSubs").value = activeCamp.subs;
+    document.getElementById("inHomeCost").value = activeCamp.cost;
+    document.getElementById("inDetSubs").value = appState.detSubs;
+    document.getElementById("inDetCost").value = appState.detCost;
+    document.getElementById("inDetSpent").value = appState.detSpent;
+    document.getElementById("inDailyBudget").value = appState.dailyBudget;
+    document.getElementById("inSchedule").value = appState.schedule;
+    document.getElementById("inReach").value = appState.reach;
+    document.getElementById("inImpressions").value = appState.impressions;
+    document.getElementById("inAdSetName").value = appState.adSetName;
+    document.getElementById("inAdName").value = appState.adName;
+    document.getElementById("inAudienceName").value = appState.audienceName;
+    document.getElementById("inAudiencePill").value = appState.audiencePill;
+    document.getElementById("inAudienceDetails").value = appState.audienceDetails;
+    document.getElementById("inPlacementsText").value = appState.placementsText;
+    document.getElementById("inAdCreativeText").value = appState.adCreativeText;
+    document.getElementById("inCtaText").value = appState.ctaText;
+    document.getElementById("inLikesCount").value = appState.likesCount;
+    document.getElementById("inCommentsCount").value = appState.commentsCount;
+    document.getElementById("inAdCaption").value = appState.adCaption;
+    document.getElementById("inHeadline").value = appState.headline;
+    document.getElementById("videoStatusBadge").textContent =
+      appState.videoMode === "none" ? "Video removed" : (appState.videoMode === "custom" ? "Custom video active" : "Default video active");
+    applyTheme();
+    renderSettingsOrderList();
+    document.getElementById("editorModal").classList.add("open");
+  }
+
+  function closeEditor() {
+    document.getElementById("editorModal").classList.remove("open");
+  }
+
+  document.getElementById("btnThemeDark").addEventListener("click", function() {
+    appState.theme = "dark";
+    applyTheme();
+    persistState();
+  });
+
+  document.getElementById("btnThemeLight").addEventListener("click", function() {
+    appState.theme = "light";
+    applyTheme();
+    persistState();
+  });
+
+  document.getElementById("btnPlus").addEventListener("click", openCreateCampaignModal);
+  document.getElementById("btnCloseCreateModal").addEventListener("click", closeCreateCampaignModal);
+
+  document.getElementById("btnAddCampaignTop").addEventListener("click", function() {
+    var enteredName = (document.getElementById("newCampName").value || "").trim();
+    var campName = enteredName || "Engagement Campaign";
+    var newCamp = {
+      id: "camp-" + Date.now(),
+      name: campName,
+      type: document.getElementById("newCampType").value || "Engagement",
+      status: document.getElementById("newCampStatus").value || "Active",
+      subs: document.getElementById("newCampSubs").value || "0",
+      cost: document.getElementById("newCampCost").value || "₹0.00",
+      spent: document.getElementById("newCampSpent").value || "₹0.00"
+    };
+    appState.campaigns.unshift(newCamp);
+    appState.selectedCampaignIndex = 0;
+    persistState();
+    renderUI();
+    closeCreateCampaignModal();
+  });
+
+  document.getElementById("btnDateFilter").addEventListener("click", openDateSheet);
+  document.getElementById("btnCloseDateSheet").addEventListener("click", closeDateSheet);
+  document.getElementById("btnCloseCalSheet").addEventListener("click", closeDateSheet);
+  document.getElementById("dateSheetBackdrop").addEventListener("click", function(e) {
+    if (e.target.id === "dateSheetBackdrop") closeDateSheet();
+  });
+
+  document.querySelectorAll(".date-option-row").forEach(function(row) {
+    row.addEventListener("click", function() {
+      applyPresetRange(row.getAttribute("data-preset"), row);
+    });
+  });
+
+  document.getElementById("btnOpenCustomCal").addEventListener("click", openCustomCal);
+  document.getElementById("btnPrevMonth").addEventListener("click", function() {
+    calMonth = (calMonth + 11) % 12;
+    if (calMonth === 11) calYear--;
+    renderCalendar();
+  });
+  document.getElementById("btnNextMonth").addEventListener("click", function() {
+    calMonth = (calMonth + 1) % 12;
+    if (calMonth === 0) calYear++;
+    renderCalendar();
+  });
+  document.getElementById("btnCal7d").addEventListener("click", function() {
+    rangeStartDay = 7; rangeEndDay = 13; renderCalendar();
+  });
+  document.getElementById("btnCal30d").addEventListener("click", function() {
+    rangeStartDay = 1; rangeEndDay = 30; renderCalendar();
+  });
+  document.getElementById("btnCalWeek").addEventListener("click", function() {
+    rangeStartDay = 7; rangeEndDay = 13; renderCalendar();
+  });
+  document.getElementById("btnCalDone").addEventListener("click", applyCustomCalDone);
+
+  document.getElementById("btnBackHome").addEventListener("click", goBackHome);
+  document.getElementById("navHomeBtn").addEventListener("click", goBackHome);
+  document.getElementById("btnPreviewAd").addEventListener("click", function() {
+    openPreviewWithFeedback(this);
+  });
+  document.getElementById("btnClosePreview").addEventListener("click", closePreview);
+  document.querySelectorAll(".btn-sound-toggle").forEach(function(btn) {
+    btn.addEventListener("click", function() { toggleVideoSound(btn); });
+  });
+  document.getElementById("btnSetupShowMore").addEventListener("click", toggleSetupMore);
+  document.getElementById("btnResultsMore").addEventListener("click", toggleSetupMore);
+  document.getElementById("campToggle").addEventListener("click", toggleCampaignState);
+
+  [
+    "btnSettings", "btnOrb", "btnFilterIcon", "btnStatusFilter",
+    "btnEditTop", "btnDuplicate", "btnAnalyze", "btnBudgetInline", "btnEditSetup",
+    "rowSetupBudget", "rowSetupSchedule", "rowAdName", "rowAudience",
+    "rowPlacements", "rowAdCreative"
+  ].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("click", openEditor);
+  });
+
+  document.getElementById("btnCloseModal").addEventListener("click", closeEditor);
+
+  document.querySelectorAll(".date-tab").forEach(function(tab) {
+    tab.addEventListener("click", function() {
+      selectRange(tab.getAttribute("data-range"), tab);
+    });
+  });
+
+  document.getElementById("inVideoFile").addEventListener("change", function(e) {
+    var file = e.target.files[0];
+    if (file) {
+      appState.videoMode = "custom";
+      appState.videoUrl = URL.createObjectURL(file);
+      saveVideoBlob(file);
+      document.getElementById("videoStatusBadge").textContent = "New video selected!";
+    }
+  });
+
+  document.getElementById("btnRemoveVideo").addEventListener("click", function() {
+    appState.videoMode = "none";
+    appState.videoUrl = "";
+    document.getElementById("inVideoFile").value = "";
+    deleteVideoBlob();
+    document.getElementById("videoStatusBadge").textContent = "Video removed";
+    renderUI();
+  });
+
+  document.getElementById("inThumbFile").addEventListener("change", function(e) {
+    var file = e.target.files[0];
+    if (file) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        appState.thumbData = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  document.getElementById("btnSaveData").addEventListener("click", function() {
+    var activeCamp = getActiveCampaign();
+    appState.accountName = document.getElementById("inAccountName").value;
+    appState.pageName = document.getElementById("inPageName").value;
+    activeCamp.name = document.getElementById("inCampName").value;
+    activeCamp.type = document.getElementById("inCampType").value;
+    appState.totalSpent = document.getElementById("inTotalSpent").value;
+    appState.remainingAmount = document.getElementById("inRemainingAmount").value;
+    activeCamp.spent = document.getElementById("inHomeSpent").value;
+    activeCamp.subs = document.getElementById("inHomeSubs").value;
+    activeCamp.cost = document.getElementById("inHomeCost").value;
+    appState.detSubs = document.getElementById("inDetSubs").value;
+    appState.detCost = document.getElementById("inDetCost").value;
+    appState.detSpent = document.getElementById("inDetSpent").value;
+    appState.dailyBudget = document.getElementById("inDailyBudget").value;
+    appState.schedule = document.getElementById("inSchedule").value;
+    appState.reach = document.getElementById("inReach").value;
+    appState.impressions = document.getElementById("inImpressions").value;
+    appState.adSetName = document.getElementById("inAdSetName").value;
+    appState.adName = document.getElementById("inAdName").value;
+    appState.audienceName = document.getElementById("inAudienceName").value;
+    appState.audiencePill = document.getElementById("inAudiencePill").value;
+    appState.audienceDetails = document.getElementById("inAudienceDetails").value;
+    appState.placementsText = document.getElementById("inPlacementsText").value;
+    appState.adCreativeText = document.getElementById("inAdCreativeText").value;
+    appState.ctaText = document.getElementById("inCtaText").value;
+    appState.likesCount = document.getElementById("inLikesCount").value;
+    appState.commentsCount = document.getElementById("inCommentsCount").value;
+    appState.adCaption = document.getElementById("inAdCaption").value;
+    appState.headline = document.getElementById("inHeadline").value;
+
+    persistState();
+    renderUI();
+    closeEditor();
+  });
+
+  document.getElementById("btnResetDefaults").addEventListener("click", function() {
+    localStorage.removeItem("adsManagerCloneFinalV11");
+    deleteVideoBlob();
+    appState = Object.assign({}, defaultState);
+    appState.campaigns = defaultState.campaigns.slice();
+    renderUI();
+    closeEditor();
+  });
+
+  syncFixedChrome("home");
+  renderUI();
+  loadSavedVideoBlob();
+})();
+</script>
+</body>
+</html>
